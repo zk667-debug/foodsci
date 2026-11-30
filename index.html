@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="食智星 —— 食品结构图库与 AI 智能解析工作台">
+  <title>食智星 · 食品结构智能解析</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 3.5 28.6 17.2 42.5 21.8 28.6 26.4 24 40.2 19.4 26.4 5.5 21.8 19.4 17.2 24 3.5Z" fill="currentColor"/>
+            <circle cx="37.5" cy="9.5" r="3.2" fill="#f59e0b"/>
+            <circle cx="10" cy="36" r="2.2" fill="#f59e0b" opacity=".8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>食智星</h1>
+          <p>食品结构 · 智能解析工作台</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status-pill"><i class="pulse-dot"></i>本地知识库已就绪</span>
+        <button class="ghost-btn" id="helpBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.8 9.3a2.3 2.3 0 1 1 3.5 2c-.9.6-1.3 1-1.3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>
+          使用说明
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体：左图库 / 右解析 -->
+    <main class="workspace">
+
+      <!-- 左侧：食品结构图库 -->
+      <aside class="panel gallery-panel" aria-label="食品结构图库">
+        <div class="panel-heading">
+          <div>
+            <h2>食品结构图库</h2>
+            <p>选择样本，查看微观结构解析</p>
+          </div>
+          <span class="count-badge" id="galleryCount">0 项</span>
+        </div>
+
+        <div class="gallery-controls">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索名称、结构或标签" autocomplete="off">
+          </label>
+          <div class="filter-chips" id="categoryFilters" role="group" aria-label="分类筛选"></div>
+        </div>
+
+        <div class="gallery-scroll">
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <div class="empty-state" id="galleryEmpty" hidden>
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="12" y="16" width="40" height="34" rx="6" stroke="currentColor" stroke-width="2"/><path d="M20 27h24M20 35h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="43" r="9" fill="var(--panel)" stroke="currentColor" stroke-width="2"/><path d="m51 49 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <p>没有匹配的食品样本</p>
+            <span>换个关键词或分类试试</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧：AI 解析区域 -->
+      <section class="panel analysis-panel" aria-label="AI 解析区域">
+        <div class="analysis-heading" id="analysisHeading">
+          <div class="heading-text">
+            <div class="heading-tags">
+              <span class="tag tag-brand" id="foodCategory">—</span>
+              <span class="muted" id="foodSubtitle">尚未选择样本</span>
+            </div>
+            <h2 id="foodTitle">从左侧图库选择一个食品结构</h2>
+            <p id="foodDescription">点击任意卡片，AI 将自动生成结构分层、关键洞察与应用建议。</p>
+          </div>
+          <button class="primary-btn" id="reanalyzeBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M20 4.5V10h-5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            重新解析
+          </button>
+        </div>
+
+        <div class="analysis-layout">
+          <!-- 结构与分层 -->
+          <div class="structure-column">
+            <div class="card visual-card">
+              <div class="card-heading">
+                <h3>结构可视化</h3>
+                <span class="muted" id="visualHint">示意剖面图</span>
+              </div>
+              <div class="visual-stage" id="visualStage">
+                <div class="placeholder-visual">
+                  <svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="2" stroke-dasharray="5 7"/><circle cx="60" cy="60" r="24" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="7" fill="currentColor"/></svg>
+                  <span>等待选择样本</span>
+                </div>
+              </div>
+              <div class="legend-list" id="legendList"></div>
+            </div>
+
+            <div class="card layers-card">
+              <div class="card-heading">
+                <h3>结构分层</h3>
+                <span class="muted">由外至内</span>
+              </div>
+              <ol class="layer-list" id="layerList">
+                <li class="layer-empty">选择样本后显示分层说明</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- AI 助手 -->
+          <div class="card ai-card">
+            <div class="ai-heading">
+              <div class="ai-avatar" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none"><path d="m14 2.5 2.7 7.1 7.1 2.7-7.1 2.7L14 22.1l-2.7-7.1L4.2 12.3l7.1-2.7L14 2.5Z" fill="currentColor"/><circle cx="22.5" cy="21.5" r="2" fill="#f59e0b"/></svg>
+              </div>
+              <div class="ai-heading-text">
+                <h3>AI 结构解析</h3>
+                <p id="aiSubtitle">等待选择食品样本</p>
+              </div>
+              <span class="model-badge">FoodLM · 示例</span>
+            </div>
+
+            <div class="ai-tabs" role="tablist" aria-label="解析视图">
+              <button class="ai-tab is-active" id="tabBtnAnalysis" data-tab="analysis" type="button" role="tab" aria-selected="true">解析报告</button>
+              <button class="ai-tab" id="tabBtnChat" data-tab="chat" type="button" role="tab" aria-selected="false">对话问答</button>
+            </div>
+
+            <div class="tab-panel" id="panelAnalysis" role="tabpanel">
+              <div class="report" id="report">
+                <div class="report-empty">
+                  <div class="empty-icon">✦</div>
+                  <p>还没有解析报告</p>
+                  <span>从左侧图库选择样本后自动生成</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panelChat" role="tabpanel" hidden>
+              <div class="chat-log" id="chatLog" aria-live="polite">
+                <div class="chat-empty" id="chatEmpty">选择样本后，就可以针对它的结构继续提问。</div>
+              </div>
+              <div class="suggestion-list" id="suggestions"></div>
+              <form class="chat-form" id="chatForm">
+                <textarea id="chatInput" rows="1" placeholder="问问 AI：这种结构会影响口感吗？" aria-label="输入问题"></textarea>
+                <button type="submit" id="sendBtn" aria-label="发送问题">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </form>
+            </div>
+
+            <div class="ai-footer"><i class="pulse-dot"></i>解析结果基于内置示例知识库，仅供学习与研发参考</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 提示条 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 使用说明 -->
+  <dialog class="help-dialog" id="helpDialog">
+    <div class="dialog-head">
+      <h3>使用说明</h3>
+      <button class="icon-btn" id="closeHelpBtn" type="button" aria-label="关闭">×</button>
+    </div>
+    <ul>
+      <li><b>选样本：</b>左侧支持按分类筛选和关键词搜索，点击卡片即可切换。</li>
+      <li><b>看报告：</b>右侧自动生成结构分层、关键洞察、营养/成分特征与应用建议。</li>
+      <li><b>继续问：</b>切换到「对话问答」，点击推荐问题或直接输入，回车发送。</li>
+      <li><b>换数据源：</b>在 <code>js/api.js</code> 中配置 <code>endpoint</code> 即可接入真实接口，未配置时使用本地示例数据。</li>
+    </ul>
+    <p class="dialog-note">全部图形由内联 SVG 绘制，页面无需联网即可运行。</p>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
